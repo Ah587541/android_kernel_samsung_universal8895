@@ -1,0 +1,37 @@
+name: Build Kernel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zip
+
+      - name: Download toolchain
+        run: |
+          git clone --depth=1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 toolchain
+
+      - name: Build
+        run: |
+          export ARCH=arm64
+          export CROSS_COMPILE=$PWD/toolchain/bin/aarch64-linux-android-
+          ls arch/arm64/configs/ | grep -i greatlte
+          DEFCONFIG=$(ls arch/arm64/configs/ | grep -i greatlte | head -n 1)
+          echo "Using $DEFCONFIG"
+          make O=out $DEFCONFIG
+          make O=out -j$(nproc)
+
+      - name: Upload kernel
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-greatlte
+          path: |
+            out/arch/arm64/boot/Image*
+            out/arch/arm64/boot/dts/**/*.dtb
