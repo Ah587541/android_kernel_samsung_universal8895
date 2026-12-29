@@ -1,0 +1,31 @@
+name: Build NetHunter Kernel
+on:
+  push:
+    branches: [lineage-20.0]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps and toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libncurses-dev zip unzip cpio
+          git clone --depth=1 https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9 toolchain
+      - name: Build kernel
+        run: |
+          export ARCH=arm64
+          export CROSS_COMPILE=$PWD/toolchain/bin/aarch64-linux-android-
+          make exynos8895-greatlte_defconfig
+          ./scripts/config --enable USB_CONFIGFS_F_HID --enable CAN --enable CAN_RAW --enable CAN_BCM --enable MAC80211
+          yes "" | make oldconfig || true
+          grep -E 'CONFIG_USB_CONFIGFS_F_HID|CONFIG_CAN=|CONFIG_MAC80211=' .config || true
+          make -j$(nproc) Image.gz-dtb || make -j$(nproc)
+          ls -lh arch/arm64/boot/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-greatlte
+          path: |
+            arch/arm64/boot/Image*
+            .config
