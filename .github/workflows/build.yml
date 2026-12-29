@@ -20,6 +20,7 @@ jobs:
           export CROSS_COMPILE=$PWD/toolchain/bin/aarch64-linux-android-
           make exynos8895-greatlte_defconfig
           ./scripts/config --enable USB_CONFIGFS_F_HID --enable CAN --enable CAN_RAW --enable CAN_BCM --enable MAC80211
+                    ./scripts/config --enable WLAN --enable WLAN_VENDOR_ATH --enable ATH_COMMON --enable ATH9K_HW --enable ATH9K_COMMON --enable ATH9K_HTC --enable CARL9170 --enable WLAN_VENDOR_RALINK --enable RT2X00 --enable RT2800USB --enable WLAN_VENDOR_REALTEK --enable RTL8192CU --enable RTL8XXXU --enable WLAN_VENDOR_ZYDAS --enable ZD1211RW --enable CAN_VCAN --enable CAN_SLCAN --enable CAN_DEV --enable BT --enable BT_HCIBTUSB --enable MEDIA_SUPPORT --enable MEDIA_DIGITAL_TV_SUPPORT --enable DVB_CORE --enable DVB_USB --enable DVB_USB_V2 --enable DVB_USB_RTL28XXU --enable MEDIA_SDR_SUPPORT
           yes "" | make oldconfig || true
           grep -E 'CONFIG_USB_CONFIGFS_F_HID|CONFIG_CAN=|CONFIG_MAC80211=' .config || true
           make -j$(nproc) Image.gz-dtb || make -j$(nproc)
